@@ -74,16 +74,17 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 chronon-coordinator-macros = { git = "https://github.com/unified-field-dev/chronon-coordinator-macros", branch = "main" }
 chronon-valence-identity = { git = "https://github.com/unified-field-dev/chronon-valence-identity", branch = "main" }
 
+# Temporary: build against the deathbreakfast/chronon fork until its changes land on
+# unified-field-dev/chronon. agent/cj-shards carries JobBuilder::sharded on top of main
+# (JobBuilder::on_busy and run values); point back at main once it merges there.
+[patch."https://github.com/unified-field-dev/chronon"]
+chronon-core = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
+chronon-executor = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
+chronon-scheduler = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
+chronon-telemetry = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
+
 [[example]]
 name = "register_default_jobs_embedded"
 
 [[example]]
 name = "script_with_default_job"
-
-# Temporary: build against the deathbreakfast/chronon cj-run-values branch (which includes
-# JobBuilder::on_busy) until it lands on unified-field-dev/chronon.
-[patch."https://github.com/unified-field-dev/chronon"]
-chronon-core = { git = "https://github.com/deathbreakfast/chronon", branch = "main" }
-chronon-executor = { git = "https://github.com/deathbreakfast/chronon", branch = "main" }
-chronon-scheduler = { git = "https://github.com/deathbreakfast/chronon", branch = "main" }
-chronon-telemetry = { git = "https://github.com/deathbreakfast/chronon", branch = "main" }
