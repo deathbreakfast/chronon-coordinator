@@ -5,7 +5,7 @@
 //! before [`JobBuilder::build`].
 
 use chrono::{DateTime, Utc};
-use chronon_core::{ChrononError, Job, MisfirePolicy, Result, RetryPolicy, ScriptHandle};
+use chronon_core::{ChrononError, Job, MisfirePolicy, OnBusy, Result, RetryPolicy, ScriptHandle};
 use serde::Serialize;
 use serde_json::Value;
 use valence::Valence;
@@ -179,8 +179,18 @@ where
     }
 
     /// Set maximum concurrent runs.
+    ///
+    /// Enforced when a worker claims a run: a queued run of a full job waits until a run of
+    /// the same job finishes.
     pub fn concurrency(mut self, max: i32) -> Self {
         self.inner = self.inner.concurrency(max);
+        self
+    }
+
+    /// Set what a tick or Run now does when every slot is busy. Defaults to
+    /// [`OnBusy::Skip`].
+    pub fn on_busy(mut self, on_busy: OnBusy) -> Self {
+        self.inner = self.inner.on_busy(on_busy);
         self
     }
 
@@ -267,6 +277,22 @@ mod tests {
         let mut job = Job::new("probe", "probe");
         snapshot_job_actor_from_valence(&mut job, &valence).expect("snapshot");
         assert_eq!(job.actor_json, built.actor_json);
+    }
+
+    #[test]
+    fn build_on_busy_round_trips() {
+        for on_busy in [OnBusy::Skip, OnBusy::QueueOne, OnBusy::Queue] {
+            let job = JobBuilder::new(&ScriptHandle::<()>::new("probe"))
+                .with_valence(test_valence())
+                .name("probe")
+                .manual()
+                .concurrency(2)
+                .on_busy(on_busy)
+                .build()
+                .expect("build");
+            assert_eq!(job.on_busy, on_busy);
+            assert_eq!(job.concurrency, 2);
+        }
     }
 
     #[test]
