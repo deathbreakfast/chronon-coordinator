@@ -74,6 +74,13 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 chronon-coordinator-macros = { git = "https://github.com/unified-field-dev/chronon-coordinator-macros", branch = "main" }
 chronon-valence-identity = { git = "https://github.com/unified-field-dev/chronon-valence-identity", branch = "main" }
 
+# Temporary: sharded jobs (JobBuilder::sharded) need the chronon change on agent/cj-shards.
+# Drop this once that lands on unified-field-dev/chronon main.
+[patch."https://github.com/unified-field-dev/chronon"]
+chronon-core = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
+chronon-executor = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
+chronon-scheduler = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
+
 [[example]]
 name = "register_default_jobs_embedded"
 

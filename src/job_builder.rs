@@ -5,7 +5,7 @@
 //! before [`JobBuilder::build`].
 
 use chrono::{DateTime, Utc};
-use chronon_core::{ChrononError, Job, MisfirePolicy, Result, RetryPolicy, ScriptHandle};
+use chronon_core::{ChrononError, Job, MisfirePolicy, Result, RetryPolicy, ScriptHandle, Sharding};
 use serde::Serialize;
 use serde_json::Value;
 use valence::Valence;
@@ -202,6 +202,18 @@ where
         self
     }
 
+    /// Make this a sharded job: each run walks `sharding.cursor` in ranges of
+    /// `rows_per_shard`, one shard run per range, with at most [`Self::concurrency`] shards
+    /// queued or running at once. Sharded jobs always queue when their slots are busy
+    /// (`OnBusy::Queue`).
+    ///
+    /// The cursor field needs a `CursorSource` registered on the Chronon runtime, and it must be
+    /// indexed; saving the job fails with [`ChrononError::Cursor`] otherwise.
+    pub fn sharded(mut self, sharding: Sharding) -> Self {
+        self.inner = self.inner.sharded(sharding);
+        self
+    }
+
     /// Disable the job (it won't run until enabled).
     pub fn disabled(mut self) -> Self {
         self.inner = self.inner.disabled();
@@ -215,6 +227,7 @@ where
     /// - [`ChrononError::ParamError`] when name or valence is missing
     /// - [`ChrononError::InvalidCron`] / [`ChrononError::InvalidTimezone`] from schedule construction
     /// - [`ChrononError::ParamError`] when params or actor snapshot fail to serialize
+    /// - [`ChrononError::ParamError`] when a [`Sharding`] has `rows_per_shard` of 0
     pub fn build(self) -> Result<Job> {
         let valence = self
             .valence
@@ -293,5 +306,29 @@ mod tests {
             ChrononError::ParamError(msg) => assert!(msg.contains("job name")),
             other => panic!("expected ParamError, got {other}"),
         }
+    }
+
+    #[test]
+    fn sharded_job_queues_and_keeps_settings() {
+        let sharding = Sharding {
+            cursor: chronon_core::Cursor {
+                field: "Photo.id".into(),
+                order: chronon_core::CursorOrder::Ascending,
+            },
+            rows_per_shard: 5_000,
+            checkpoint_every: 500,
+            on_shard_failure: chronon_core::OnShardFailure::PauseAfterRetries,
+        };
+        let job = JobBuilder::new(&ScriptHandle::<()>::new("probe"))
+            .with_valence(test_valence())
+            .name("probe")
+            .manual()
+            .concurrency(2)
+            .sharded(sharding.clone())
+            .build()
+            .expect("build");
+        assert_eq!(job.on_busy, chronon_core::OnBusy::Queue);
+        assert_eq!(job.concurrency, 2);
+        assert_eq!(job.sharding().expect("decode"), Some(sharding));
     }
 }
