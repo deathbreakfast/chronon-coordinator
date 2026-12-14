@@ -130,6 +130,13 @@ where
         self
     }
 
+    /// Set the params as raw JSON with `{name}` run-value placeholders. See
+    /// [`JobBuilder::params_template`].
+    pub fn params_template(mut self, template: serde_json::Value) -> Self {
+        self.builder = self.builder.params_template(template);
+        self
+    }
+
     /// Set the execution pool (for distributed mode). See [`JobBuilder::pool`].
     pub fn pool(mut self, pool: impl Into<String>) -> Self {
         self.builder = self.builder.pool(pool);

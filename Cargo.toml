@@ -80,10 +80,10 @@ name = "register_default_jobs_embedded"
 [[example]]
 name = "script_with_default_job"
 
-# Temporary: build against the deathbreakfast/chronon branch that adds JobBuilder::on_busy
-# until it lands on unified-field-dev/chronon.
+# Temporary: build against the deathbreakfast/chronon cj-run-values branch (which includes
+# JobBuilder::on_busy) until it lands on unified-field-dev/chronon.
 [patch."https://github.com/unified-field-dev/chronon"]
-chronon-core = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-concurrency" }
-chronon-executor = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-concurrency" }
-chronon-scheduler = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-concurrency" }
-chronon-telemetry = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-concurrency" }
+chronon-core = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-run-values" }
+chronon-executor = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-run-values" }
+chronon-scheduler = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-run-values" }
+chronon-telemetry = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-run-values" }
