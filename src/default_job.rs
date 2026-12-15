@@ -18,7 +18,8 @@ pub fn default_job_schedule_equivalent(existing: &Job, desired: &Job) -> bool {
         ScheduleKind::Cron => {
             existing.cron_expr == desired.cron_expr && existing.timezone == desired.timezone
         }
-        ScheduleKind::Manual => true,
+        // A child job has no schedule of its own; its parent was compared with the kind above.
+        ScheduleKind::Manual | ScheduleKind::Child { .. } => true,
         ScheduleKind::RunOnce => existing.run_once_at == desired.run_once_at,
     }
 }
@@ -197,6 +198,19 @@ mod tests {
         let mut desired = existing.clone();
         assert!(default_job_schedule_equivalent(&existing, &desired));
         desired.run_once_at = Some(at + chrono::Duration::hours(1));
+        assert!(!default_job_schedule_equivalent(&existing, &desired));
+    }
+
+    #[test]
+    fn default_job_schedule_equivalent_child_compares_parent() {
+        let child_of = |parent: &str| ScheduleKind::Child {
+            parent_job_id: parent.into(),
+        };
+        let mut existing = Job::new("child", "s");
+        existing.schedule_kind = child_of("parent-a");
+        let mut desired = existing.clone();
+        assert!(default_job_schedule_equivalent(&existing, &desired));
+        desired.schedule_kind = child_of("parent-b");
         assert!(!default_job_schedule_equivalent(&existing, &desired));
     }
 
