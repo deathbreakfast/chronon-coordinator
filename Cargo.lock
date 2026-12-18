@@ -142,7 +142,7 @@ dependencies = [
 [[package]]
 name = "chronon-core"
 version = "0.1.4"
-source = "git+https://github.com/unified-field-dev/chronon?branch=main#7a3e56f50aff8685d8dffa8b99c2950c06531b71"
+source = "git+https://github.com/deathbreakfast/chronon?branch=agent%2Fcj-concurrency#666d1d06729186358bcc665deed35d05925f2ead"
 dependencies = [
  "async-trait",
  "chrono",
@@ -156,7 +156,7 @@ dependencies = [
 [[package]]
 name = "chronon-executor"
 version = "0.1.4"
-source = "git+https://github.com/unified-field-dev/chronon?branch=main#7a3e56f50aff8685d8dffa8b99c2950c06531b71"
+source = "git+https://github.com/deathbreakfast/chronon?branch=agent%2Fcj-concurrency#666d1d06729186358bcc665deed35d05925f2ead"
 dependencies = [
  "chrono",
  "chronon-core",
@@ -171,7 +171,7 @@ dependencies = [
 [[package]]
 name = "chronon-scheduler"
 version = "0.1.4"
-source = "git+https://github.com/unified-field-dev/chronon?branch=main#7a3e56f50aff8685d8dffa8b99c2950c06531b71"
+source = "git+https://github.com/deathbreakfast/chronon?branch=agent%2Fcj-concurrency#666d1d06729186358bcc665deed35d05925f2ead"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -189,7 +189,7 @@ dependencies = [
 [[package]]
 name = "chronon-telemetry"
 version = "0.1.4"
-source = "git+https://github.com/unified-field-dev/chronon?branch=main#7a3e56f50aff8685d8dffa8b99c2950c06531b71"
+source = "git+https://github.com/deathbreakfast/chronon?branch=agent%2Fcj-concurrency#666d1d06729186358bcc665deed35d05925f2ead"
 dependencies = [
  "parking_lot",
  "tracing",

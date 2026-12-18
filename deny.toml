@@ -42,4 +42,7 @@ allow-git = [
     "https://github.com/unified-field-dev/chronon-valence-identity",
     "https://github.com/unified-field-dev/quark",
     "https://github.com/unified-field-dev/valence",
+    # Temporary: the [patch] in Cargo.toml points chronon at this fork until
+    # JobBuilder::on_busy reaches unified-field-dev/chronon. Drop with the patch.
+    "https://github.com/deathbreakfast/chronon",
 ]

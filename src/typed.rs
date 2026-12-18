@@ -148,6 +148,12 @@ where
         self
     }
 
+    /// Set what a tick or Run now does when every slot is busy. See [`JobBuilder::on_busy`].
+    pub fn on_busy(mut self, on_busy: crate::OnBusy) -> Self {
+        self.builder = self.builder.on_busy(on_busy);
+        self
+    }
+
     /// Set execution timeout in milliseconds. See [`JobBuilder::timeout_ms`].
     pub fn timeout_ms(mut self, ms: i64) -> Self {
         self.builder = self.builder.timeout_ms(ms);
