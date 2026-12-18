@@ -166,6 +166,16 @@ where
         self
     }
 
+    /// Set the job's params as raw JSON with `{name}` run-value placeholders.
+    ///
+    /// Same field as [`Self::params`], and wins over it when both are set. Each run resolves
+    /// the placeholders when it's created (see `chronon_core::template`); [`Self::build`] checks
+    /// the template against the job's shape.
+    pub fn params_template(mut self, template: Value) -> Self {
+        self.inner = self.inner.params_template(template);
+        self
+    }
+
     /// Set the execution pool (for distributed mode).
     pub fn pool(mut self, pool: impl Into<String>) -> Self {
         self.inner = self.inner.pool(pool);
@@ -224,6 +234,8 @@ where
     ///
     /// - [`ChrononError::ParamError`] when name or valence is missing
     /// - [`ChrononError::InvalidCron`] / [`ChrononError::InvalidTimezone`] from schedule construction
+    /// - [`ChrononError::Template`] when the params hold a malformed `{name}` placeholder, an
+    ///   unknown run value, or one the job's shape can't have
     /// - [`ChrononError::ParamError`] when params or actor snapshot fail to serialize
     pub fn build(self) -> Result<Job> {
         let valence = self
@@ -319,5 +331,36 @@ mod tests {
             ChrononError::ParamError(msg) => assert!(msg.contains("job name")),
             other => panic!("expected ParamError, got {other}"),
         }
+    }
+
+    #[test]
+    fn params_template_builds_and_is_checked_happy() {
+        let handle = ScriptHandle::<Value>::new("export");
+        let job = JobBuilder::new(&handle)
+            .with_valence(test_valence())
+            .name("export")
+            .cron("0 0 * * * *")
+            .expect("cron")
+            .params_template(serde_json::json!({"tag": "{job.name}-{run.attempt}"}))
+            .build()
+            .expect("build");
+        assert_eq!(job.params_json["tag"], "{job.name}-{run.attempt}");
+    }
+
+    #[test]
+    fn params_template_child_value_on_cron_job_is_template_error_sad() {
+        let handle = ScriptHandle::<Value>::new("export");
+        let err = JobBuilder::new(&handle)
+            .with_valence(test_valence())
+            .name("export")
+            .cron("0 0 * * * *")
+            .expect("cron")
+            .params_template(serde_json::json!({"i": "{child.index}"}))
+            .build()
+            .unwrap_err();
+        assert!(
+            matches!(err, ChrononError::Template { ref param, ref name, .. } if param == "i" && name == "child.index"),
+            "{err}"
+        );
     }
 }
