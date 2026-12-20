@@ -6,7 +6,8 @@
 
 use chrono::{DateTime, Utc};
 use chronon_core::{
-    ChrononError, Job, MisfirePolicy, OnBusy, Result, RetryPolicy, ScriptHandle, Sharding,
+    ChildPolicy, ChrononError, Job, MisfirePolicy, OnBusy, Result, RetryPolicy, ScriptHandle,
+    Sharding,
 };
 use serde::Serialize;
 use serde_json::Value;
@@ -162,6 +163,22 @@ where
         self
     }
 
+    /// Make this a child job of the job with `parent_job_id`: never due on its own, its runs
+    /// are spawned by runs of the parent (`ctx.children(name).spawn(..)`). A child job always
+    /// queues when its Runs at once is full ([`OnBusy::Queue`] is set on build).
+    pub fn child_of(mut self, parent_job_id: impl Into<String>) -> Self {
+        self.inner = self.inner.child_of(parent_job_id);
+        self
+    }
+
+    /// Set how this child job's sets relate to the parent run that spawns them (whether the
+    /// parent waits, failure and retry rules, the `then` job, and who each child runs as).
+    /// Only valid with [`Self::child_of`].
+    pub fn children(mut self, policy: ChildPolicy) -> Self {
+        self.inner = self.inner.children(policy);
+        self
+    }
+
     /// Set the script parameters.
     pub fn params(mut self, params: P) -> Self {
         self.inner = self.inner.params(params);
@@ -304,6 +321,32 @@ mod tests {
         let mut job = Job::new("probe", "probe");
         snapshot_job_actor_from_valence(&mut job, &valence).expect("snapshot");
         assert_eq!(job.actor_json, built.actor_json);
+    }
+
+    #[test]
+    fn child_of_and_children_round_trip() {
+        let policy = ChildPolicy {
+            on_child_failure: chronon_core::OnChildFailure::StopSiblings,
+            then: Some("report-job".into()),
+            ..ChildPolicy::default()
+        };
+        let job = JobBuilder::new(&ScriptHandle::<()>::new("part"))
+            .with_valence(test_valence())
+            .name("part")
+            .child_of("parent-job")
+            .concurrency(5)
+            .on_busy(OnBusy::Skip)
+            .children(policy.clone())
+            .build()
+            .expect("build");
+        assert_eq!(
+            job.schedule_kind,
+            chronon_core::ScheduleKind::Child {
+                parent_job_id: "parent-job".into()
+            }
+        );
+        assert_eq!(job.on_busy, OnBusy::Queue, "child jobs always queue");
+        assert_eq!(job.child_policy(), policy);
     }
 
     #[test]

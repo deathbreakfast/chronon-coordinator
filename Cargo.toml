@@ -75,13 +75,14 @@ chronon-coordinator-macros = { git = "https://github.com/unified-field-dev/chron
 chronon-valence-identity = { git = "https://github.com/unified-field-dev/chronon-valence-identity", branch = "main" }
 
 # Temporary: build against the deathbreakfast/chronon fork until its changes land on
-# unified-field-dev/chronon. agent/cj-shards carries JobBuilder::sharded on top of main
-# (JobBuilder::on_busy and run values); point back at main once it merges there.
+# unified-field-dev/chronon. agent/cj-children carries child jobs (JobBuilder::child_of and
+# children, ChildPolicy) on top of sharded jobs, on_busy and run values; point back at main once
+# it merges there.
 [patch."https://github.com/unified-field-dev/chronon"]
-chronon-core = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
-chronon-executor = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
-chronon-scheduler = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
-chronon-telemetry = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-shards" }
+chronon-core = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-children" }
+chronon-executor = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-children" }
+chronon-scheduler = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-children" }
+chronon-telemetry = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-children" }
 
 [[example]]
 name = "register_default_jobs_embedded"

@@ -124,6 +124,18 @@ where
         self
     }
 
+    /// Make this a child job of `parent_job_id`. See [`JobBuilder::child_of`].
+    pub fn child_of(mut self, parent_job_id: impl Into<String>) -> Self {
+        self.builder = self.builder.child_of(parent_job_id);
+        self
+    }
+
+    /// Set the child policy. See [`JobBuilder::children`].
+    pub fn children(mut self, policy: crate::ChildPolicy) -> Self {
+        self.builder = self.builder.children(policy);
+        self
+    }
+
     /// Set the typed script parameters. See [`JobBuilder::params`].
     pub fn params(mut self, params: P) -> Self {
         self.builder = self.builder.params(params);
