@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use async_trait::async_trait;
-use chronon_core::{Job, JobRevision, Result, Run, RunKey};
+use chronon_core::{ChildSet, ChrononError, Job, JobRevision, Result, Run, RunKey};
 use valence::Valence;
 
 /// Most rows the default [`ChrononCoordinatorBackend::list_runs_after`] reads before it stops.
@@ -153,6 +153,30 @@ pub trait ChrononCoordinatorBackend: Send + Sync {
 
     /// Load one run by id.
     async fn get_run(&self, run_id: &str) -> Result<Option<Run>>;
+
+    /// Child sets spawned by `run_id`, oldest first, with their settle counters.
+    ///
+    /// The default returns [`ChrononError::Internal`] so backends written before child jobs
+    /// keep compiling. Backends over a Chronon runtime should override it and call
+    /// `CoordinatorService::list_child_sets`.
+    async fn list_child_sets(&self, run_id: &str) -> Result<Vec<ChildSet>> {
+        let _ = run_id;
+        Err(ChrononError::Internal(
+            "list_child_sets is not supported by this coordinator backend".to_string(),
+        ))
+    }
+
+    /// One page of a child set's runs (every attempt), ordered by place in the set, then
+    /// attempt.
+    ///
+    /// The default returns [`ChrononError::Internal`]; backends over a Chronon runtime should
+    /// override it and call `CoordinatorService::list_set_runs`.
+    async fn list_set_runs(&self, set_id: &str, offset: usize, limit: usize) -> Result<Vec<Run>> {
+        let _ = (set_id, offset, limit);
+        Err(ChrononError::Internal(
+            "list_set_runs is not supported by this coordinator backend".to_string(),
+        ))
+    }
 
     /// Pause a job so it no longer fires automatically (manual `run_now` still works).
     async fn pause_job(&self, job_id: &str) -> Result<()>;
