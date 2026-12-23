@@ -76,7 +76,8 @@ chronon-valence-identity = { git = "https://github.com/unified-field-dev/chronon
 
 # Temporary: build against the deathbreakfast/chronon fork until its changes land on
 # unified-field-dev/chronon. agent/cj-app-shards carries ShardSetSummary in chronon-core and
-# CursorSources::describe; point back at main once it merges there.
+# CursorSources::describe on top of feat/usability-pass-one; point back at main once it merges
+# there.
 [patch."https://github.com/unified-field-dev/chronon"]
 chronon-core = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-app-shards" }
 chronon-executor = { git = "https://github.com/deathbreakfast/chronon", branch = "agent/cj-app-shards" }

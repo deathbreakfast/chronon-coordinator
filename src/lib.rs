@@ -200,9 +200,10 @@ mod scheduler;
 mod typed;
 
 pub use chronon_core::{
-    ChrononError, Cursor, CursorFieldInfo, CursorOrder, Job, JobRevision, MisfirePolicy, OnBusy,
-    OnShardFailure, Result, RetryPolicy, Run, RunKey, RunStatus, ScheduleKind, Script,
-    ScriptHandle, ShardSet, ShardSetSummary, Sharding,
+    ChildActor, ChildPolicy, ChildSet, ChrononError, Cursor, CursorFieldInfo, CursorOrder, Job,
+    JobRevision, MisfirePolicy, OnBusy, OnChildFailure, OnParentRetry, OnShardFailure, ParentWaits,
+    Result, RetryPolicy, Run, RunKey, RunStatus, ScheduleKind, Script, ScriptHandle, ShardSet,
+    ShardSetSummary, Sharding,
 };
 /// Upstream script registry re-export, shared by [`Scheduler`] and [`ScriptHandle`] discovery.
 pub use chronon_executor::ScriptRegistry;
@@ -225,9 +226,9 @@ pub use typed::{typed_job_ref_for_script, ScriptScheduler, TypedJobRef};
 /// Re-exports model types under [`models`] for the `chronon_coordinator::models::*` import path.
 pub mod models {
     pub use chronon_core::{
-        Cursor, CursorFieldInfo, CursorOrder, Job, JobRevision, MisfirePolicy, OnBusy,
-        OnShardFailure, RetryPolicy, Run, RunKey, RunStatus, ScheduleKind, Script, ShardSet,
-        ShardSetSummary, Sharding,
+        ChildPolicy, ChildSet, Cursor, CursorFieldInfo, CursorOrder, Job, JobRevision,
+        MisfirePolicy, OnBusy, OnShardFailure, RetryPolicy, Run, RunKey, RunStatus, ScheduleKind,
+        Script, ShardSet, ShardSetSummary, Sharding,
     };
 }
 
