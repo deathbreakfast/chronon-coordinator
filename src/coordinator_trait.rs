@@ -3,7 +3,9 @@
 use std::collections::HashSet;
 
 use async_trait::async_trait;
-use chronon_core::{ChildSet, ChrononError, Job, JobRevision, Result, Run, RunKey};
+use chronon_core::{
+    ChildSet, ChrononError, CursorFieldInfo, Job, JobRevision, Result, Run, RunKey, ShardSetSummary,
+};
 use valence::Valence;
 
 /// Most rows the default [`ChrononCoordinatorBackend::list_runs_after`] reads before it stops.
@@ -223,6 +225,60 @@ pub trait ChrononCoordinatorBackend: Send + Sync {
         let _ = actor_override;
         self.run_now_with_params(job_id, params_override).await
     }
+
+    /// Progress of the shard set a run belongs to: pass a sharded job's run id or one of its
+    /// shard runs' ids. `Ok(None)` when the run has no shard set.
+    ///
+    /// The default refuses: backends over a Chronon runtime should forward to
+    /// `CoordinatorService::get_shard_set`.
+    async fn get_shard_set(&self, run_id: &str) -> Result<Option<ShardSetSummary>> {
+        let _ = run_id;
+        Err(no_shard_sets())
+    }
+
+    /// One page of a shard set's runs, newest first, retries included: only runs that sort
+    /// strictly after `after` (same order as [`Self::list_runs_after`]).
+    ///
+    /// The default refuses: forward to `CoordinatorService::list_shard_runs`.
+    async fn list_shard_runs(
+        &self,
+        set_id: &str,
+        after: Option<&RunKey>,
+        limit: usize,
+    ) -> Result<Vec<Run>> {
+        let _ = (set_id, after, limit);
+        Err(no_shard_sets())
+    }
+
+    /// Pause a shard set: running shards finish and no new range is handed out.
+    ///
+    /// The default refuses: forward to `CoordinatorService::pause_set`.
+    async fn pause_set(&self, set_id: &str) -> Result<()> {
+        let _ = set_id;
+        Err(no_shard_sets())
+    }
+
+    /// Resume a paused shard set: failed shards queue again from their last checkpoint, then
+    /// ranges are handed out as slots free up.
+    ///
+    /// The default refuses: forward to `CoordinatorService::resume_set`.
+    async fn resume_set(&self, set_id: &str) -> Result<()> {
+        let _ = set_id;
+        Err(no_shard_sets())
+    }
+
+    /// Cursor fields a sharded job can walk, with whether each is indexed and its bounds today.
+    ///
+    /// The default lists none, as for a host that registered no cursor sources. Forward to
+    /// `CoordinatorService::cursor_fields`.
+    async fn list_cursor_fields(&self) -> Result<Vec<CursorFieldInfo>> {
+        Ok(Vec::new())
+    }
+}
+
+/// Error the default shard-set methods return.
+fn no_shard_sets() -> ChrononError {
+    ChrononError::Internal("this Chronon backend doesn't support shard sets".to_string())
 }
 
 /// Whether `run` sorts strictly after `after` in the newest-first order (`None` admits all).
