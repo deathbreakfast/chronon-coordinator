@@ -235,6 +235,17 @@ mod tests {
         .expect("empty inventory is Ok");
     }
 
+    #[tokio::test]
+    async fn shard_set_methods_refuse_by_default() {
+        let backend = EmptyBackend;
+        let err = backend.get_shard_set("run-1").await.unwrap_err();
+        assert!(err.to_string().contains("shard sets"), "{err}");
+        assert!(backend.list_shard_runs("set-1", None, 10).await.is_err());
+        assert!(backend.pause_set("set-1").await.is_err());
+        assert!(backend.resume_set("set-1").await.is_err());
+        assert_eq!(backend.list_cursor_fields().await.unwrap(), Vec::new());
+    }
+
     /// Backend stub that panics if any mutating coordinator method is called.
     struct EmptyBackend;
 
